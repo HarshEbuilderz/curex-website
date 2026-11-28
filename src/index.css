@@ -10,10 +10,6 @@ html.dark {
   color-scheme: light;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: "DM Sans", system-ui, -apple-system, sans-serif;
   background-color: #ffffff;
