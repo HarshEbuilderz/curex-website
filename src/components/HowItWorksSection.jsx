@@ -1,18 +1,17 @@
+import { useEffect, useRef } from "react";
 import { Search, Gauge, MailCheck, ListChecks, ArrowRight } from "lucide-react";
 
 const steps = [
   {
     number: "1",
     title: "Search Your Clinic",
-    description:
-      "Type your clinic name - we auto-detect it from Google.",
+    description: "Type your clinic name - we auto-detect it from Google.",
     icon: Search,
   },
   {
     number: "2",
     title: "See Your Quick Score",
-    description:
-      "Instant visibility score from your Google presence.",
+    description: "Instant visibility score from your Google presence.",
     icon: Gauge,
   },
   {
@@ -32,33 +31,89 @@ const steps = [
 ];
 
 const HowItWorksSection = () => {
-  return (
-    <section
-      id="how-it-works"
-      className="py-16 sm:py-20 px-4 sm:px-6 bg-[#f8fafc] dark:bg-[#eff6ff] border-y border-slate-200 dark:border-blue-200/80"
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#3b82f6]">
-            SIMPLE PROCESS
-          </span>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            How It Works
-          </h2>
-          <p className="mt-2.5 text-base text-slate-600 dark:text-slate-700">
-            Simple, fast, and fully automated
-          </p>
-        </div>
+  const wrapperRef = useRef(null);
+  const cardRefs = useRef([]);
 
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {steps.map((step) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.number}
-                className="rounded-2xl bg-white dark:bg-[#f0f7ff] border border-slate-200 dark:border-blue-200 p-6 flex flex-col justify-between shadow-sm"
-              >
-                <div>
+  useEffect(() => {
+    const onScroll = () => {
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
+
+      const vh = window.innerHeight;
+      const wrapperTop =
+        wrapper.getBoundingClientRect().top + window.scrollY;
+      // How many px we've scrolled into the wrapper
+      const scrolled = Math.max(0, window.scrollY - wrapperTop);
+
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        // Each card occupies one viewport-height of scroll travel
+        const segStart = i * vh;
+        const segEnd = (i + 1) * vh;
+        const raw = (scrolled - segStart) / (segEnd - segStart);
+        const progress = Math.min(1, Math.max(0, raw));
+
+        // Ease-out cubic: fast entry, smooth landing
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        // Start 110vw to the right, land at 0
+        const tx = (1 - eased) * 110; // in vw units
+        card.style.transform = `translateX(${tx}vw)`;
+        card.style.opacity = progress > 0.02 ? 1 : 0;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Run once on mount so cards are in correct state if page reloads mid-scroll
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    /*
+      Wrapper creates the scroll "runway":
+      - 100vh  → section header visible & pinned
+      - 4×100vh → one viewport of scroll per card
+      Total = 500vh
+    */
+    <div
+      ref={wrapperRef}
+      style={{ height: `${(steps.length + 1) * 100}vh` }}
+    >
+      <section
+        id="how-it-works"
+        style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden" }}
+        className="px-4 sm:px-6 bg-[#f8fafc] dark:bg-[#eff6ff] border-y border-slate-200 dark:border-blue-200/80 flex flex-col justify-center"
+      >
+        <div className="max-w-6xl mx-auto w-full">
+          {/* Header */}
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#3b82f6]">
+              SIMPLE PROCESS
+            </span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              How It Works
+            </h2>
+            <p className="mt-2.5 text-base text-slate-600 dark:text-slate-700">
+              Simple, fast, and fully automated
+            </p>
+          </div>
+
+          {/* Cards – each slides in from right on scroll */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={step.number}
+                  ref={(el) => (cardRefs.current[index] = el)}
+                  style={{
+                    transform: "translateX(110vw)",
+                    opacity: 0,
+                    willChange: "transform, opacity",
+                  }}
+                  className="rounded-2xl bg-white dark:bg-[#f0f7ff] border border-slate-200 dark:border-blue-200 p-6 flex flex-col gap-5 shadow-sm"
+                >
                   <div className="flex items-center justify-between">
                     <div className="w-10 h-10 rounded-xl bg-[#eff6ff] dark:bg-blue-100 text-[#2563eb] flex items-center justify-center">
                       <Icon size={20} />
@@ -67,29 +122,32 @@ const HowItWorksSection = () => {
                       {step.number}
                     </span>
                   </div>
-                  <h3 className="mt-5 text-lg font-bold text-slate-900">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-700 leading-relaxed">
-                    {step.description}
-                  </p>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-700 leading-relaxed">
+                      {step.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
 
-        <div className="mt-10 text-center">
-          <a
-            href="#solutions"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white text-sm font-semibold transition-colors shadow-sm shadow-[#3b82f6]/25"
-          >
-            Learn more about our SEO services
-            <ArrowRight size={15} />
-          </a>
+          {/* CTA */}
+          <div className="mt-10 text-center">
+            <a
+              href="#solutions"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white text-sm font-semibold transition-colors shadow-sm shadow-[#3b82f6]/25"
+            >
+              Learn more about our SEO services
+              <ArrowRight size={15} />
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 
