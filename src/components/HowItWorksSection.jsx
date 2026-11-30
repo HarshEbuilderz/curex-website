@@ -35,7 +35,23 @@ const HowItWorksSection = () => {
   const cardRefs = useRef([]);
 
   useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const resetCardsForFlow = () => {
+      cardRefs.current.forEach((card) => {
+        if (!card) return;
+        card.style.transform = "none";
+        card.style.opacity = "1";
+      });
+    };
+
     const onScroll = () => {
+      if (!desktopQuery.matches || reducedMotionQuery.matches) {
+        resetCardsForFlow();
+        return;
+      }
+
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
 
@@ -59,31 +75,32 @@ const HowItWorksSection = () => {
         // Start 110vw to the right, land at 0
         const tx = (1 - eased) * 110; // in vw units
         card.style.transform = `translateX(${tx}vw)`;
-        card.style.opacity = progress > 0.02 ? 1 : 0;
+        card.style.opacity = progress > 0.02 ? "1" : "0";
       });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    // Run once on mount so cards are in correct state if page reloads mid-scroll
+    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
     /*
-      Wrapper creates the scroll "runway":
-      - 100vh  → section header visible & pinned
-      - 4×100vh → one viewport of scroll per card
-      Total = 500vh
+      Desktop (lg+): 500vh scroll "runway" with sticky 100vh container.
+      Mobile/Tablet (<lg): normal document flow so stacked cards never clip.
     */
     <div
       ref={wrapperRef}
-      style={{ height: `${(steps.length + 1) * 100}vh` }}
+      className="lg:h-[500vh]"
     >
       <section
         id="how-it-works"
-        style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden" }}
-        className="px-4 sm:px-6 bg-[#f8fafc] dark:bg-[#eff6ff] border-y border-slate-200 dark:border-blue-200/80 flex flex-col justify-center"
+        className="py-16 lg:py-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden px-4 sm:px-6 bg-[#f8fafc] dark:bg-[#eff6ff] border-y border-slate-200 dark:border-blue-200/80 flex flex-col justify-center"
       >
         <div className="max-w-6xl mx-auto w-full">
           {/* Header */}
@@ -99,7 +116,7 @@ const HowItWorksSection = () => {
             </p>
           </div>
 
-          {/* Cards – each slides in from right on scroll */}
+          {/* Cards – stacked normally on mobile/tablet; slide in from right on desktop scroll */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {steps.map((step, index) => {
               const Icon = step.icon;
@@ -107,12 +124,7 @@ const HowItWorksSection = () => {
                 <div
                   key={step.number}
                   ref={(el) => (cardRefs.current[index] = el)}
-                  style={{
-                    transform: "translateX(110vw)",
-                    opacity: 0,
-                    willChange: "transform, opacity",
-                  }}
-                  className="rounded-2xl bg-white dark:bg-[#f0f7ff] border border-slate-200 dark:border-blue-200 p-6 flex flex-col gap-5 shadow-sm"
+                  className="rounded-2xl bg-white dark:bg-[#f0f7ff] border border-slate-200 dark:border-blue-200 p-6 flex flex-col gap-5 shadow-sm lg:will-change-[transform,opacity]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="w-10 h-10 rounded-xl bg-[#eff6ff] dark:bg-blue-100 text-[#2563eb] flex items-center justify-center">

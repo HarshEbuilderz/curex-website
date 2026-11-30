@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import {
   ChevronDown,
   MapPin,
@@ -28,25 +29,25 @@ const menuGroups = {
         name: "GBP Management",
         desc: "Protect & optimize clinic profiles",
         icon: MapPin,
-        href: "#solutions",
+        href: "/software/gbp-management",
       },
       {
         name: "Local Rank Tracker",
         desc: "Monitor map-pack positions",
         icon: BarChart3,
-        href: "#solutions",
+        href: "/software/rank-tracker",
       },
       {
         name: "Citation Monitor",
         desc: "Audit 30+ healthcare directories",
         icon: Globe,
-        href: "#signals",
+        href: "/software/citation-monitor",
       },
       {
         name: "Lead Automation",
         desc: "Convert traffic into appointments",
         icon: Sparkles,
-        href: "#solutions",
+        href: "/software/lead-automation",
       },
     ],
   },
@@ -57,25 +58,25 @@ const menuGroups = {
         name: "Medical Local SEO",
         desc: "Done-for-you clinic visibility",
         icon: ShieldCheck,
-        href: "#solutions",
+        href: "/services/medical-local-seo",
       },
       {
         name: "Medical Website Design",
         desc: "High-converting medical sites",
         icon: Activity,
-        href: "#solutions",
+        href: "/services/medical-website-design",
       },
       {
         name: "Citation Builder",
         desc: "Fix & expand directory listings",
         icon: MapPin,
-        href: "#signals",
+        href: "/services/citation-builder",
       },
       {
         name: "GBP Reinstatement",
         desc: "Recover suspended profiles",
         icon: Wrench,
-        href: "#solutions",
+        href: "/services/gbp-reinstatement",
       },
     ],
   },
@@ -86,25 +87,25 @@ const menuGroups = {
         name: "Local Search Preview Tool",
         desc: "Instant clinic visibility check",
         icon: Search,
-        href: "#hero-scan",
+        href: "/tools/local-search-preview",
       },
       {
         name: "Competitor Breakdown Tool",
         desc: "See who outranks you locally",
         icon: FileSearch,
-        href: "#signals",
+        href: "/tools/competitor-breakdown",
       },
       {
         name: "Google Review Link Generator",
         desc: "Create Google review links",
         icon: Star,
-        href: "#sample-report",
+        href: "/tools/review-link-generator",
       },
       {
         name: "Missed Revenue Calculator",
         desc: "Estimate missed patient calls",
         icon: Calculator,
-        href: "#sample-report",
+        href: "/tools/missed-revenue-calculator",
       },
     ],
   },
@@ -172,14 +173,14 @@ const Navbar = ({ onFocusScan }) => {
     >
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
         {/* Left: Brand Logo */}
-        <a
-          href="#top"
+        <Link
+          to="/"
           onClick={() => setOpenMenu(null)}
           className="flex items-center shrink-0"
           aria-label="Curex Marketing Home"
         >
           <BrandLogo />
-        </a>
+        </Link>
 
         {/* Center: Desktop Navigation */}
         <nav
@@ -215,9 +216,9 @@ const Navbar = ({ onFocusScan }) => {
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       return (
-                        <a
+                        <Link
                           key={item.name}
-                          href={item.href}
+                          to={item.href}
                           onClick={() => setOpenMenu(null)}
                           className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-blue-100/60 transition-colors group"
                         >
@@ -232,7 +233,7 @@ const Navbar = ({ onFocusScan }) => {
                               {item.desc}
                             </div>
                           </div>
-                        </a>
+                        </Link>
                       );
                     })}
                   </div>
@@ -241,21 +242,21 @@ const Navbar = ({ onFocusScan }) => {
             );
           })}
 
-          <a
-            href="#specialty-guides"
+          <Link
+            to="/blog"
             onClick={() => setOpenMenu(null)}
             className="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 dark:hover:bg-blue-100/80 transition-colors"
           >
             Learning Hub
-          </a>
+          </Link>
 
-          <a
-            href="#how-it-works"
+          <Link
+            to="/pricing"
             onClick={() => setOpenMenu(null)}
             className="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 dark:hover:bg-blue-100/80 transition-colors"
           >
             Pricing
-          </a>
+          </Link>
         </nav>
 
         {/* Right: Utility & CTA */}
@@ -295,21 +296,33 @@ const Navbar = ({ onFocusScan }) => {
         <div className="lg:hidden fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] z-50 bg-white/95 dark:bg-[#eff6ff]/95 backdrop-blur-xl border-t border-slate-200 dark:border-blue-200 px-6 py-6 flex flex-col justify-between overflow-y-auto">
           <div className="space-y-2">
             {[
-              { label: "Local SEO Software", href: "#solutions" },
-              { label: "Listings & SEO Services", href: "#solutions" },
-              { label: "Free Tools", href: "#signals" },
-              { label: "Learning Hub", href: "#specialty-guides" },
-              { label: "Pricing", href: "#how-it-works" },
+              { label: "Local SEO Software", href: "/software", isLink: true },
+              { label: "Listings & SEO Services", href: "/services", isLink: true },
+              { label: "Free Tools", href: "/tools", isLink: true },
+              { label: "Learning Hub", href: "/blog", isLink: true },
+              { label: "Pricing", href: "/pricing", isLink: true },
             ].map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-semibold text-slate-800 hover:bg-slate-100 dark:hover:bg-blue-100/80 transition-colors"
-              >
-                <span>{item.label}</span>
-                <ArrowRight size={16} className="text-[#3b82f6]" />
-              </a>
+              item.isLink ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-semibold text-slate-800 hover:bg-slate-100 dark:hover:bg-blue-100/80 transition-colors"
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight size={16} className="text-[#3b82f6]" />
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-semibold text-slate-800 hover:bg-slate-100 dark:hover:bg-blue-100/80 transition-colors"
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight size={16} className="text-[#3b82f6]" />
+                </a>
+              )
             ))}
           </div>
 
