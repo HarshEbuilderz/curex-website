@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import Home from "./pages/Home";
@@ -15,7 +15,10 @@ import ServiceDetail from "./pages/ServiceDetail";
 import ToolDetail from "./pages/ToolDetail";
 import About from "./pages/About";
 
-function LenisProvider() {
+function LenisAndScrollManager() {
+  const lenisRef = useRef(null);
+  const { pathname } = useLocation();
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -29,11 +32,21 @@ function LenisProvider() {
       smoothWheel: true,
       wheelMultiplier: 0.9,
     });
+    lenisRef.current = lenis;
 
     return () => {
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    }
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
 
   return null;
 }
@@ -41,7 +54,7 @@ function LenisProvider() {
 function App() {
   return (
     <BrowserRouter>
-      <LenisProvider />
+      <LenisAndScrollManager />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/blog" element={<Blog />} />
