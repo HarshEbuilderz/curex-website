@@ -169,7 +169,7 @@ const Navbar = ({ onFocusScan }) => {
   return (
     <header
       ref={navContainerRef}
-      className="sticky top-0 z-50 w-full bg-white/60 dark:bg-[#eff6ff]/65 backdrop-blur-xl backdrop-saturate-150 border-b border-slate-200/60 dark:border-blue-200/60"
+      className="sticky top-0 z-50 w-full bg-white/50 dark:bg-[#eff6ff]/65 backdrop-blur-xl backdrop-saturate-150 border-b border-slate-200/60 dark:border-blue-200/60"
     >
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
         {/* Left: Brand Logo */}
